@@ -1,0 +1,6 @@
+{
+  "name": "EXPOSURE",
+  "description": "Institutional trading intelligence platform that analyses verified trader positions to uncover hidden market exposure, correlated bets, crowded trades, and emerging concentration risks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
