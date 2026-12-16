@@ -3,20 +3,16 @@ import {
   BrainCircuit,
   ChevronLeft,
   ChevronRight,
-  Database,
   FlaskConical,
   Gauge,
   LayoutDashboard,
   Network,
   Radio,
-  RefreshCw,
   Settings,
   Users,
-  WifiOff,
   X,
 } from 'lucide-react';
-import type { ApiConnectionStatus, ConnectionState } from '../types/exposure';
-import { connectionStateMeta } from '../utils/formatters';
+import type { ApiConnectionStatus } from '../types/exposure';
 
 export type NavSection =
   | 'overview'
@@ -35,7 +31,6 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   apiStatus?: ApiConnectionStatus;
-  connectionState: ConnectionState;
 }
 
 const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: typeof LayoutDashboard }> = [
@@ -87,20 +82,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   apiStatus,
-  connectionState,
 }: SidebarProps) {
-  const stateMeta = connectionStateMeta(connectionState);
-  const isDemoPreview = apiStatus?.mode === 'demo_preview';
-
-  const StateIcon =
-    connectionState === 'SYNCING'
-      ? RefreshCw
-      : connectionState === 'CONNECTED'
-        ? Database
-        : isDemoPreview
-          ? FlaskConical
-          : WifiOff;
-
   const content = (
     <div className="flex h-full flex-col justify-between bg-[#0D131B] border-r border-white/[0.07]">
       <div>
@@ -173,20 +155,16 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Bottom Data Provenance, Market Status & User Profile */}
+      {/* Bottom Demo Mode Indicator, Market Status & User Profile */}
       <div className="border-t border-white/[0.07] p-3 space-y-3">
         {!collapsed ? (
           <div className="rounded-[12px] bg-[#111923] border border-white/[0.07] p-3 space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className={`flex items-center gap-1.5 font-mono text-[11px] font-medium ${stateMeta.colorClass}`}>
-                <StateIcon
-                  className={`h-3.5 w-3.5 ${
-                    connectionState === 'SYNCING' ? 'animate-spin' : ''
-                  }`}
-                />
-                <span>{isDemoPreview ? 'DEMO PREVIEW' : stateMeta.label}</span>
+              <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#F4B860]">
+                <FlaskConical className="h-3.5 w-3.5 shrink-0" />
+                <span>DEMO MODE</span>
               </span>
-              <span className="font-mono text-[11px] text-[#596777]">Centaur v2</span>
+              <span className="font-mono text-[11px] text-[#596777]">Scenario</span>
             </div>
             <div className="flex items-center gap-1.5 text-[11.5px] text-[#8996A5]">
               <Radio className="h-3 w-3 text-[#65B8FF] shrink-0" />
@@ -194,15 +172,8 @@ export function Sidebar({
             </div>
           </div>
         ) : (
-          <div
-            className="flex flex-col items-center gap-2 py-2"
-            title={isDemoPreview ? 'Demo Preview' : `Centaur API: ${stateMeta.label}`}
-          >
-            <StateIcon
-              className={`h-4 w-4 ${stateMeta.colorClass} ${
-                connectionState === 'SYNCING' ? 'animate-spin' : ''
-              }`}
-            />
+          <div className="flex flex-col items-center gap-2 py-2" title="Demo Mode">
+            <FlaskConical className="h-4 w-4 text-[#F4B860]" />
           </div>
         )}
 

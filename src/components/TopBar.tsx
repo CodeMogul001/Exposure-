@@ -9,13 +9,10 @@ import {
   Search,
 } from 'lucide-react';
 import type {
-  ApiConnectionStatus,
-  ConnectionState,
   CrowdingMetric,
   ExposureEvent,
 } from '../types/exposure';
 import {
-  connectionStateMeta,
   formatRelativeTime,
   formatTimestampShort,
 } from '../utils/formatters';
@@ -23,9 +20,7 @@ import type { NavSection } from './Sidebar';
 
 interface TopBarProps {
   activeSection: NavSection;
-  apiStatus?: ApiConnectionStatus;
-  connectionState: ConnectionState;
-  lastSuccessfulSync: string | null;
+  lastUpdated: string | null;
   loading: boolean;
   onRefresh: () => void;
   onOpenMobileMenu: () => void;
@@ -48,9 +43,7 @@ const SECTION_LABELS: Record<NavSection, string> = {
 
 export function TopBar({
   activeSection,
-  apiStatus,
-  connectionState,
-  lastSuccessfulSync,
+  lastUpdated,
   loading,
   onRefresh,
   onOpenMobileMenu,
@@ -76,8 +69,6 @@ export function TopBar({
   }, [notifOpen]);
 
   const activeAlerts = crowdingAlerts.filter((c) => c.alertMessage !== null);
-  const stateMeta = connectionStateMeta(connectionState);
-  const isDemoPreview = apiStatus?.mode === 'demo_preview';
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-[#090D12]/90 backdrop-blur-md border-b border-white/[0.07] px-4 lg:px-8 flex items-center justify-between gap-4">
@@ -115,35 +106,24 @@ export function TopBar({
         </button>
       </div>
 
-      {/* Right: Connection State, Sync Time, Notifications, Manual Refresh, Avatar */}
+      {/* Right: Demo Mode badge, Timestamp, Notifications, Refresh, Avatar */}
       <div className="flex items-center gap-2.5 lg:gap-3.5 shrink-0">
-        {isDemoPreview ? (
-          <button
-            type="button"
-            onClick={() => onNavigate('settings')}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[#F4B860]/10 border border-[#F4B860]/25 text-[#F4B860] font-mono text-[11px] font-medium whitespace-nowrap"
-          >
-            <FlaskConical className="h-3.5 w-3.5 shrink-0" />
-            <span>DEMO PREVIEW</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onNavigate('settings')}
-            title={apiStatus?.notice}
-            className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border font-mono text-[11px] font-medium whitespace-nowrap transition-colors ${stateMeta.bgClass} ${stateMeta.borderClass} ${stateMeta.colorClass}`}
-          >
-            <span>{stateMeta.label}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => onNavigate('settings')}
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[#F4B860]/10 border border-[#F4B860]/25 text-[#F4B860] font-mono text-[11px] font-medium whitespace-nowrap"
+        >
+          <FlaskConical className="h-3.5 w-3.5 shrink-0" />
+          <span>DEMO MODE</span>
+        </button>
 
         <div
           className="hidden md:flex items-center gap-1.5 text-xs text-[#8996A5] whitespace-nowrap"
-          title="Last successful Centaur synchronization timestamp"
+          title="Snapshot timestamp"
         >
           <Clock className="h-3.5 w-3.5 text-[#596777]" />
           <span className="font-mono text-[11.5px] tabular-nums">
-            {formatTimestampShort(lastSuccessfulSync)}
+            {formatTimestampShort(lastUpdated)}
           </span>
         </div>
 
@@ -151,8 +131,8 @@ export function TopBar({
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          title="Manual refresh"
-          aria-label="Refresh Centaur data"
+          title="Refresh demo snapshot"
+          aria-label="Refresh demo snapshot"
           className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#111923] border border-white/[0.07] text-[#8996A5] hover:text-[#F0F4F8] hover:border-white/[0.15] transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-[#65B8FF]' : ''}`} />
@@ -194,7 +174,7 @@ export function TopBar({
               <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.06]">
                 {activeAlerts.length === 0 ? (
                   <div className="p-4 text-xs text-[#8996A5]">
-                    No elevated crowding thresholds triggered in current retrieved data.
+                    No elevated crowding thresholds triggered in current scenario.
                   </div>
                 ) : (
                   activeAlerts.map((alert) => (

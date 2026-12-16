@@ -25,7 +25,6 @@ import { parseSafeJsonResponse } from '../utils/apiFetch';
 interface RiskIntelligenceViewProps {
   snapshot: ExposureSnapshot;
   timeframe: Timeframe;
-  demoPreview: boolean;
   onNavigate: (section: NavSection) => void;
   onSelectAssetBySymbol: (symbol: string) => void;
   onSelectTraderByHandle: (handle: string) => void;
@@ -43,7 +42,6 @@ const RISK_CATEGORIES: RiskCategory[] = [
 export function RiskIntelligenceView({
   snapshot,
   timeframe,
-  demoPreview,
   onNavigate,
   onSelectAssetBySymbol,
   onSelectTraderByHandle,
@@ -54,13 +52,11 @@ export function RiskIntelligenceView({
   const [aiError, setAiError] = useState<string | null>(null);
   const [focusAsset, setFocusAsset] = useState<string>('');
 
-  const isDisconnected = snapshot.apiStatus.mode === 'disconnected';
   const visibleFindings = snapshot.riskFindings.filter((f) =>
     activeCategory === 'ALL' ? true : f.category === activeCategory,
   );
 
   const requestAiSynthesis = async (category: RiskCategory, finding?: RiskFinding) => {
-    if (isDisconnected) return;
     const key = finding?.id ?? category;
     setLoadingCategory(key);
     setAiError(null);
@@ -74,7 +70,6 @@ export function RiskIntelligenceView({
           category,
           findingId: finding?.id,
           focusAsset: focusAsset || undefined,
-          demo: demoPreview,
         }),
       });
       const data = await parseSafeJsonResponse<AiRiskExplanation>(res);
@@ -107,7 +102,7 @@ export function RiskIntelligenceView({
             aria-label="Focus asset for AI analysis"
             value={focusAsset}
             onChange={(e) => setFocusAsset(e.target.value)}
-            disabled={isDisconnected || snapshot.assets.length === 0}
+            disabled={snapshot.assets.length === 0}
             className="h-9 px-3 rounded-[9px] bg-[#0D131B] border border-white/[0.08] font-mono text-xs text-[#F0F4F8] focus:outline-none focus:border-[#65E6B2] disabled:opacity-50"
           >
             <option value="">All Monitored Assets</option>
@@ -120,7 +115,7 @@ export function RiskIntelligenceView({
 
           <button
             type="button"
-            disabled={loadingCategory !== null || isDisconnected}
+            disabled={loadingCategory !== null}
             onClick={() =>
               requestAiSynthesis(
                 activeCategory === 'ALL' ? 'Shared Market Exposure' : activeCategory,
@@ -194,14 +189,12 @@ export function RiskIntelligenceView({
           />
         ))}
 
-      {/* Structured Risk Findings Grid or Empty/Unavailable State */}
+      {/* Structured Risk Findings Grid or Empty State */}
       {visibleFindings.length === 0 ? (
         <div className="rounded-[16px] bg-[#111923] border border-white/[0.07] p-10 text-center space-y-2">
           <p className="font-mono text-sm text-[#F0F4F8]">{DATA_UNAVAILABLE}</p>
           <p className="text-xs text-[#8996A5] max-w-xl mx-auto">
-            {isDisconnected
-              ? snapshot.apiStatus.notice
-              : 'No risk findings triggered for the selected category and timeframe in retrieved Centaur telemetry.'}
+            No risk findings triggered for the selected category and timeframe in the demonstration scenario.
           </p>
         </div>
       ) : (
@@ -320,7 +313,7 @@ export function RiskIntelligenceView({
 
                   <button
                     type="button"
-                    disabled={loadingCategory !== null || isDisconnected}
+                    disabled={loadingCategory !== null}
                     onClick={() => requestAiSynthesis(finding.category, finding)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#17222E] border border-white/[0.08] hover:border-[#65E6B2]/45 text-xs font-medium text-[#F0F4F8] transition-colors disabled:opacity-45"
                   >

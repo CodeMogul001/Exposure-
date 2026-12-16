@@ -50,7 +50,7 @@ export function DataTransparencyBar({
               <span className="text-[#F0F4F8] font-medium">{sectionTitle}</span>
             </div>
             <div>
-              <span className="text-[#596777]">Last Successful Sync: </span>
+              <span className="text-[#596777]">Snapshot Generated: </span>
               <span className="font-mono text-[#F0F4F8]">
                 {formatTimestampShort(audit.lastSuccessfulSync)}
               </span>
@@ -63,15 +63,15 @@ export function DataTransparencyBar({
 
           <div className="space-y-2">
             <div>
-              <span className="text-[#596777]">Raw Facts vs Calculated Analytics: </span>
+              <span className="text-[#596777]">Dataset Facts vs Calculated Analytics: </span>
               <span className="text-[#8996A5] leading-relaxed">{audit.rawFactsVsCalculatedNote}</span>
             </div>
             <div>
-              <span className="text-[#596777]">Endpoints Queried: </span>
+              <span className="text-[#596777]">Data Source: </span>
               <span className="font-mono text-[#65B8FF]">
                 {audit.endpointsQueried.length > 0
                   ? audit.endpointsQueried.join(' · ')
-                  : 'None (disconnected)'}
+                  : 'Demo Scenario Dataset'}
               </span>
             </div>
             <div className="flex items-start gap-1.5 text-[#8996A5]">

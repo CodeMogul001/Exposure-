@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
-import { centaurService } from './server/centaurService.ts';
 import {
   getHealthPayload,
   getOverviewPayload,
@@ -108,9 +107,6 @@ async function startServer() {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, '0.0.0.0', () => {
     console.log(`EXPOSURE intelligence server listening on http://0.0.0.0:${port}`);
-    if (centaurService.isConfigured()) {
-      void centaurService.fetchSnapshotBundle('24H').catch(() => {});
-    }
   });
 }
 

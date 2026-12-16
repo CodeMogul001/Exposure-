@@ -15,7 +15,6 @@ interface SearchResults {
 interface GlobalSearchModalProps {
   open: boolean;
   timeframe: Timeframe;
-  demoPreview: boolean;
   onClose: () => void;
   onSelectAsset: (assetId: string) => void;
   onSelectTrader: (traderId: string) => void;
@@ -26,7 +25,6 @@ interface GlobalSearchModalProps {
 export function GlobalSearchModal({
   open,
   timeframe,
-  demoPreview,
   onClose,
   onSelectAsset,
   onSelectTrader,
@@ -65,7 +63,7 @@ export function GlobalSearchModal({
       setError(null);
       try {
         const res = await fetch(
-          `/api/exposure/search?q=${encodeURIComponent(trimmed)}&timeframe=${encodeURIComponent(timeframe)}&demo=${demoPreview ? '1' : '0'}`,
+          `/api/exposure/search?q=${encodeURIComponent(trimmed)}&timeframe=${encodeURIComponent(timeframe)}`,
         );
         const data = await parseSafeJsonResponse<SearchResults>(res);
         setResults(data);
@@ -77,7 +75,7 @@ export function GlobalSearchModal({
     }, 180);
 
     return () => clearTimeout(timer);
-  }, [query, timeframe, open, demoPreview]);
+  }, [query, timeframe, open]);
 
   if (!open) return null;
 
