@@ -16,6 +16,7 @@ import { RiskIntelligenceView } from './views/RiskIntelligenceView';
 import { TradersView } from './views/TradersView';
 import { SettingsView } from './views/SettingsView';
 import { formatTimestampShort } from './utils/formatters';
+import { fetchJsonWithRetry } from './utils/apiFetch';
 
 const AUTO_REFRESH_MS = 30_000;
 const IDLE_THRESHOLD_MS = 5 * 60 * 1000;
@@ -77,7 +78,7 @@ export default function App() {
         const url = forceRefresh
           ? '/api/exposure/refresh'
           : `/api/exposure/overview?timeframe=${encodeURIComponent(tf)}&demo=${demo ? '1' : '0'}`;
-        const res = await fetch(
+        const nextSnapshot = await fetchJsonWithRetry<ExposureSnapshot>(
           url,
           forceRefresh
             ? {
@@ -87,12 +88,8 @@ export default function App() {
                 signal: controller.signal,
               }
             : { signal: controller.signal },
+          background ? 1 : 2,
         );
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to load exposure telemetry');
-        }
-        const nextSnapshot = data as ExposureSnapshot;
         lastFetchAtRef.current = Date.now();
         setSnapshot(nextSnapshot);
         setError(null);

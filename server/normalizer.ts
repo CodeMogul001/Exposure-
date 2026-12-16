@@ -376,10 +376,26 @@ export function normalizeCentaurBundle(bundle: CentaurRawBundle): {
     sectors.push(FALLBACK_SECTOR);
   }
 
+  const activeOrRankedTraderIds = new Set<string>();
+  for (const pos of positionMap.values()) {
+    activeOrRankedTraderIds.add(pos.traderId);
+  }
+  for (const ev of events) {
+    activeOrRankedTraderIds.add(ev.traderId);
+  }
+
+  const relevantTraders = Array.from(traderMap.values()).filter(
+    (t) =>
+      activeOrRankedTraderIds.has(t.id) ||
+      t.rank !== null ||
+      t.winRatePct !== null ||
+      t.avgRoiPct !== null,
+  );
+
   return {
     sectors,
     assets: Array.from(assetMap.values()),
-    traders: Array.from(traderMap.values()),
+    traders: relevantTraders,
     positions: Array.from(positionMap.values()),
     events: events.sort(
       (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),

@@ -323,6 +323,26 @@ async function startServer() {
     }
   });
 
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
+  app.use(
+    (
+      err: unknown,
+      req: express.Request,
+      res: express.Response,
+      next: express.NextFunction,
+    ) => {
+      if (res.headersSent) return next(err);
+      if (req.path.startsWith('/api/')) {
+        const message = err instanceof Error ? err.message : 'Internal API error';
+        return res.status(500).json({ error: message });
+      }
+      return next(err);
+    },
+  );
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -340,6 +360,9 @@ async function startServer() {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, '0.0.0.0', () => {
     console.log(`EXPOSURE intelligence server listening on http://0.0.0.0:${port}`);
+    if (centaurService.isConfigured()) {
+      void centaurService.fetchSnapshotBundle('24H').catch(() => {});
+    }
   });
 }
 

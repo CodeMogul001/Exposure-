@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Activity, Layers, Search, TrendingUp, Users, X } from 'lucide-react';
 import type { Asset, ExposureEvent, SectorFactor, Timeframe, Trader } from '../types/exposure';
 import { formatRelativeTime } from '../utils/formatters';
+import { parseSafeJsonResponse } from '../utils/apiFetch';
 
 interface SearchResults {
   query: string;
@@ -66,8 +67,7 @@ export function GlobalSearchModal({
         const res = await fetch(
           `/api/exposure/search?q=${encodeURIComponent(trimmed)}&timeframe=${encodeURIComponent(timeframe)}&demo=${demoPreview ? '1' : '0'}`,
         );
-        if (!res.ok) throw new Error('Search request failed');
-        const data = (await res.json()) as SearchResults;
+        const data = await parseSafeJsonResponse<SearchResults>(res);
         setResults(data);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to execute search');

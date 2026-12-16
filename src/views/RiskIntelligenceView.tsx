@@ -20,6 +20,7 @@ import {
 } from '../utils/formatters';
 import { DataTransparencyBar } from '../components/DataTransparencyBar';
 import type { NavSection } from '../components/Sidebar';
+import { parseSafeJsonResponse } from '../utils/apiFetch';
 
 interface RiskIntelligenceViewProps {
   snapshot: ExposureSnapshot;
@@ -76,13 +77,10 @@ export function RiskIntelligenceView({
           demo: demoPreview,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to generate grounded AI explanation');
-      }
+      const data = await parseSafeJsonResponse<AiRiskExplanation>(res);
       setAiExplanations((prev) => ({
         ...prev,
-        [key]: data as AiRiskExplanation,
+        [key]: data,
       }));
     } catch (err) {
       setAiError(err instanceof Error ? err.message : 'Unable to generate risk explanation');
