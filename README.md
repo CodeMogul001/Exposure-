@@ -343,4 +343,3 @@ Run with a different port: `PORT=3001 npm run dev`.
 ## Disclaimer
 
 EXPOSURE is an analytics tool for informational purposes only. It is not financial advice, and nothing it displays is a recommendation to buy or sell any asset. Data accuracy depends on the upstream Centaur API.
-`````
